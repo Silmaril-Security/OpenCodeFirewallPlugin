@@ -94,10 +94,13 @@ npm run install:opencode-assets
 
 This installs:
 
-- `~/.config/opencode/skills/silmaril-demo/SKILL.md`
-- `~/.config/opencode/commands/silmaril-demo.md`
+- `<config dir>/skills/silmaril-demo/SKILL.md`
+- `<config dir>/commands/silmaril-demo.md`
 
-`OPENCODE_CONFIG_DIR` overrides the default `~/.config/opencode` directory.
+The config directory is `OPENCODE_CONFIG_DIR` when set, otherwise
+`$XDG_CONFIG_HOME/opencode` when `XDG_CONFIG_HOME` is an absolute path, otherwise
+`~/.config/opencode`. Empty or relative `XDG_CONFIG_HOME` values are ignored, per the
+XDG Base Directory specification.
 
 Use environment variables instead of committed config values when possible:
 

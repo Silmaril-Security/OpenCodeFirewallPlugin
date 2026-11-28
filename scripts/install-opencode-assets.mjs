@@ -6,9 +6,20 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = path.join(repoRoot, "opencode");
-const configRoot = process.env.OPENCODE_CONFIG_DIR
-  ? path.resolve(process.env.OPENCODE_CONFIG_DIR)
-  : path.join(os.homedir(), ".config", "opencode");
+
+// Precedence: explicit OPENCODE_CONFIG_DIR, then an absolute XDG_CONFIG_HOME/opencode,
+// then ~/.config/opencode. Per the XDG Base Directory spec, empty or relative
+// XDG_CONFIG_HOME values are invalid and ignored.
+const configRoot = (() => {
+  if (process.env.OPENCODE_CONFIG_DIR) {
+    return path.resolve(process.env.OPENCODE_CONFIG_DIR);
+  }
+  const xdgConfigHome = process.env.XDG_CONFIG_HOME;
+  if (xdgConfigHome && path.isAbsolute(xdgConfigHome)) {
+    return path.join(xdgConfigHome, "opencode");
+  }
+  return path.join(os.homedir(), ".config", "opencode");
+})();
 
 const assetRoots = ["skills", "commands"];
 

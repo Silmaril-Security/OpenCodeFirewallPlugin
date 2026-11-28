@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.4.13
+
+- Install optional OpenCode assets into the configured XDG location when applicable.
+
 ## 0.4.12
 
 Each OpenCode 1 and OpenCode 2 logical classification now has one aggregate,
