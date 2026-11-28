@@ -2658,7 +2658,7 @@ test("release version is consistent across package metadata and V1/V2 runtime at
   const packageJson = JSON.parse(await readFile(path.join(repoRoot, "package.json"), "utf8"));
   const packageLock = JSON.parse(await readFile(path.join(repoRoot, "package-lock.json"), "utf8"));
   const versionSource = await readFile(path.join(repoRoot, "src", "version.ts"), "utf8");
-  assert.equal(packageJson.version, "0.4.12");
+  assert.equal(packageJson.version, "0.4.13");
   assert.equal(packageLock.version, packageJson.version);
   assert.equal(packageLock.packages[""].version, packageJson.version);
   assert.equal(
@@ -3493,6 +3493,42 @@ test("native acceptance host config and installed-byte digests are deterministic
   assert.deepEqual(await directoryDigests(installed), digests);
   await writeFile(path.join(installed, "dist", "server.js"), "export default { tampered: true };\n");
   assert.notDeepEqual(await directoryDigests(installed), digests);
+});
+
+test("asset installer: OPENCODE_CONFIG_DIR, then absolute XDG_CONFIG_HOME, then home config", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "opencode-installer-"));
+  try {
+    const home = path.join(root, "home");
+    const xdg = path.join(root, "xdg");
+    const explicit = path.join(root, "explicit");
+    await mkdir(home, { recursive: true });
+    const run = (env) => new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [path.join(repoRoot, "scripts", "install-opencode-assets.mjs")], {
+        cwd: root,
+        env: { PATH: process.env.PATH, HOME: home, USERPROFILE: home, ...env },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stderr = "";
+      child.stderr.on("data", (chunk) => { stderr += chunk; });
+      child.on("error", reject);
+      child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(stderr))));
+    });
+    const skill = path.join("skills", "silmaril-demo", "SKILL.md");
+    const exists = (base) => stat(path.join(base, skill)).then(() => true, () => false);
+
+    await run({ XDG_CONFIG_HOME: xdg });
+    assert.equal(await exists(path.join(xdg, "opencode")), true);
+    assert.equal(await exists(path.join(home, ".config", "opencode")), false);
+
+    await run({ XDG_CONFIG_HOME: xdg, OPENCODE_CONFIG_DIR: explicit });
+    assert.equal(await exists(explicit), true);
+
+    await run({ XDG_CONFIG_HOME: "relative-xdg" });
+    assert.equal(await exists(path.join(home, ".config", "opencode")), true);
+    assert.equal(await exists(path.join(root, "relative-xdg", "opencode")), false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 let failed = 0;
