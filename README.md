@@ -220,7 +220,7 @@ are written privately through an atomic temporary rename. They contain opaque
 request and session fingerprints, the policy decision, native host action, and
 version provenance. When the Firewall reports them, the decision's
 `confidence` (`very_low`, `low`, `medium`, `high`, `very_high`) and `severity`
-(`minimal`, `low`, `moderate`, `high`, `critical`) are recorded; `modelScore`
+(`minimal`, `low`, `moderate`, `high`, `critical`) are recorded. `modelScore`
 and `modelThreshold` are no longer written. `provenance.modelVersion` records
 the decision's model identifier when the Firewall reports one, and
 `provenance.policyVersion` records the governance decision's policy version,

@@ -9,7 +9,7 @@ is unchanged.
 
 Both adapters now decide on the SDK result's `action`: anything other than
 `allow` is a policy candidate. The OpenCode 1 adapter previously read
-`prediction` from an untyped result, which SDK 1.0.0 no longer returns; it now
+`prediction` from an untyped result, which SDK 1.0.0 no longer returns. It now
 uses the SDK's `BlockResult` type so a removed field cannot be read. A block
 whose `source` is `governance` keeps its governance-policy copy and its benign
 recorded prediction.
@@ -20,7 +20,7 @@ Firewall reports a value the receipt schema knows, and no longer writes
 field are unchanged. `provenance.modelVersion` now carries the decision's
 model identifier and `provenance.policyVersion` the governance decision's
 policy version, keeping `opencode-plugin-policy-v1` for decisions without
-governance; both are stripped of control and format characters and cut to 128
+governance. Both are stripped of control and format characters and cut to 128
 UTF-8 bytes. Debug diagnostics report `action`, `source`,
 `confidence`, `severity`, and `outcome` in place of `prediction`, `score`,
 `threshold`, and `primaryOutcome`.
