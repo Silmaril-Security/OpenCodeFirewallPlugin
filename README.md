@@ -19,10 +19,19 @@ This repository is intended to be public, but it is not OSI-licensed yet. Until 
 
 Choose a version from [GitHub Releases](https://github.com/Silmaril-Security/OpenCodeFirewallPlugin/releases).
 For releases with a named `OpenCodeFirewallPlugin-<version>.tar.gz` asset,
-extract it and point your host at its `source/` package directory. The asset
-contains the compiled runtime qualified on both supported host generations.
-GitHub's automatic source archives contain tracked files only and require a
-local build.
+extract it and install the locked dependencies from its `source/` directory
+before pointing your host at that directory.
+
+```sh
+cd source
+npm ci --ignore-scripts --include=dev
+```
+
+The asset contains the compiled runtime qualified on both supported host
+generations. The host loads local packages without installing their
+dependencies. Keep the installed `node_modules` with the extracted package.
+GitHub's automatic source archives contain tracked files only and require
+a local build.
 
 Version 0.4.10 binds both adapters' runtime attribution to the package
 version. The source-only [v0.4.9 release](https://github.com/Silmaril-Security/OpenCodeFirewallPlugin/releases/tag/v0.4.9)
