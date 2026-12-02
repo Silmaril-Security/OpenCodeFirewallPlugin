@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.5.1
+
+Document the locked dependency installation required by the compiled GitHub
+release archive before registering its local package directory in OpenCode.
+
 ## 0.5.0
 
 The package moves to `@silmaril-security/sdk` 1.0.0, which calls
