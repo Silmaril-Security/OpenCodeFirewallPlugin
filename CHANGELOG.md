@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.5.2
+
+- Document and test the Node.js versions supported by the release archive.
+- Fix Windows launcher entrypoint detection and report a still-running Linux browser opener separately from launch failure.
+
 ## 0.5.1
 
 Document the locked dependency installation required by the compiled GitHub
