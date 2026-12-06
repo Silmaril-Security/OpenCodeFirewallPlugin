@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { platform } from "node:os";
 
-/** Report a successful opener exit; an error or unconfirmed launch is false. */
-export function openBrowser(url, {
+/** Observe the detached opener for up to five seconds without terminating it. */
+export function launchBrowser(url, {
   spawnImpl = spawn,
   platformName = platform(),
   timeoutMs = 5000,
@@ -17,25 +17,47 @@ export function openBrowser(url, {
     : [url];
 
   return new Promise((resolve) => {
+    let child;
+    let spawned = false;
     let settled = false;
-    const finish = (opened) => {
+    const finish = (status) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      resolve(opened);
+      child?.off("spawn", onSpawn);
+      resolve(status);
     };
-    const timer = setTimeout(() => finish(false), timeoutMs);
+    const onSpawn = () => { spawned = true; };
+    const onError = () => finish("failed");
+    const onClose = (code) => {
+      child.off("error", onError);
+      finish(code === 0 ? "opened" : "failed");
+    };
+    const timer = setTimeout(() => {
+      if (platformName !== "linux" || !spawned) return finish("unconfirmed");
+      // An exit may already be known even when the close event is still pending.
+      if (child.signalCode != null) return finish("failed");
+      if (child.exitCode != null) return finish(child.exitCode === 0 ? "opened" : "failed");
+      // xdg-open can stay in the foreground for the lifetime of the browser.
+      finish("launched");
+    }, timeoutMs);
     try {
-      const child = spawnImpl(command, args, {
+      child = spawnImpl(command, args, {
         detached: true,
         stdio: "ignore",
       });
-      // Keep the error listener even after the deadline so a late error is safe.
-      child.once("error", () => finish(false));
-      child.once("close", (code) => finish(code === 0));
+      child.once("spawn", onSpawn);
+      // Absorb late errors until close, then release the remaining listeners.
+      child.on("error", onError);
+      child.once("close", onClose);
       child.unref();
     } catch {
-      finish(false);
+      finish("failed");
     }
   });
+}
+
+/** Preserve the boolean contract for plugin tools: only confirmed success is true. */
+export async function openBrowser(url, options) {
+  return (await launchBrowser(url, options)) === "opened";
 }

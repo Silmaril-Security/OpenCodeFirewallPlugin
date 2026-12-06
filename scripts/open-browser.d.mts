@@ -1,7 +1,12 @@
 import type { spawn } from "node:child_process";
 
-export function openBrowser(url: string, options?: {
+type BrowserLaunchOptions = {
   spawnImpl?: typeof spawn;
   platformName?: NodeJS.Platform;
   timeoutMs?: number;
-}): Promise<boolean>;
+};
+
+export function launchBrowser(url: string, options?: BrowserLaunchOptions):
+  Promise<"opened" | "launched" | "failed" | "unconfirmed">;
+
+export function openBrowser(url: string, options?: BrowserLaunchOptions): Promise<boolean>;

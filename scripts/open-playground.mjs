@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { openBrowser } from "./open-browser.mjs";
+import { pathToFileURL } from "node:url";
+import { launchBrowser } from "./open-browser.mjs";
 export { openBrowser } from "./open-browser.mjs";
 
 const DEFAULT_DEMO_BASE_URL = "https://app.silmaril.dev";
@@ -55,8 +56,8 @@ export function buildDemoUrl(baseUrl = DEFAULT_DEMO_BASE_URL, route = "setup") {
   return `${parsed.origin}${path}`;
 }
 
-function printHelp() {
-  process.stdout.write([
+function printHelp(stdout) {
+  stdout.write([
     "Usage: node scripts/open-playground.mjs [--open] [--json] [--route <setup|playground>]",
     "",
     "Environment:",
@@ -65,27 +66,34 @@ function printHelp() {
   ].join("\n"));
 }
 
-async function main() {
-  const args = readArgs(process.argv.slice(2));
+export async function main(argv, {
+  launch = launchBrowser,
+  stdout = process.stdout,
+} = {}) {
+  const args = readArgs(argv);
   if (args.help) {
-    printHelp();
+    printHelp(stdout);
     return;
   }
 
   const url = buildDemoUrl(args.baseUrl, args.route);
-  const opened = args.open ? await openBrowser(url) : false;
-  const payload = { route: args.route, url, opened };
+  const launchStatus = args.open ? await launch(url) : "not-requested";
 
   if (args.json) {
-    process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+    const payload = { route: args.route, url, opened: launchStatus === "opened", launchStatus };
+    stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
     return;
   }
 
-  process.stdout.write(`${url}\n`);
+  stdout.write(`${url}\n`);
 }
 
-if (import.meta.url === new URL(process.argv[1], "file:").href) {
-  main().catch((err) => {
+export function isDirectInvocation(moduleUrl, entryPath, options) {
+  return Boolean(entryPath) && pathToFileURL(entryPath, options).href === moduleUrl;
+}
+
+if (isDirectInvocation(import.meta.url, process.argv[1])) {
+  main(process.argv.slice(2)).catch((err) => {
     process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
     process.exit(1);
   });

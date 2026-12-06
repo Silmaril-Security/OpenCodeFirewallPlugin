@@ -1,6 +1,6 @@
 {
   "name": "@silmaril/opencode-firewall-plugin",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Classify opencode parent and child lifecycle events with Silmaril Firewall and render readable native block decisions.",
   "type": "module",
   "private": true,
@@ -36,7 +36,7 @@
     "install:opencode-assets": "node scripts/install-opencode-assets.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && npm run test:unit && npm run test:hosts",
-    "test:unit": "node scripts/run-unit-tests.mjs",
+    "test:unit": "node --test test/launcher.test.mjs && node scripts/run-unit-tests.mjs",
     "test:hosts": "bun scripts/run-v1-contract-qualification.mjs && bun scripts/run-host-qualification.mjs",
     "qualify:native": "node scripts/run-native-tui-qualification.mjs",
     "acceptance:native": "node scripts/run-native-acceptance.mjs",
@@ -77,7 +77,7 @@
     "typescript": "^5.9.3"
   },
   "engines": {
-    "node": ">=22"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "overrides": {
     "@opencode-ai/plugin": {

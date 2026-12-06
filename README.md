@@ -17,6 +17,10 @@ This repository is intended to be public, but it is not OSI-licensed yet. Until 
 
 ## Releases
 
+Locked installs from release archives or source require Node.js
+`^22.22.2 || ^24.15.0 || >=26.0.0` (22.22.2+ on 22.x, 24.15.0+ on 24.x, or
+26.0.0 and newer).
+
 Choose a version from [GitHub Releases](https://github.com/Silmaril-Security/OpenCodeFirewallPlugin/releases).
 For releases with a named `OpenCodeFirewallPlugin-<version>.tar.gz` asset,
 extract it and install the locked dependencies from its `source/` directory
@@ -172,6 +176,14 @@ node scripts/open-playground.mjs --open
 node scripts/open-playground.mjs --route playground --json
 ```
 
+With `--open`, the launcher waits up to five seconds without stopping the
+opener. JSON output reports `launchStatus`: `opened` for a successful opener
+exit, `failed` for a launch error or unsuccessful exit, `launched` when a Linux
+opener started and is still running at the deadline, or `unconfirmed` if the
+deadline passed without a result or a confirmed Linux start. Without `--open`,
+the status is `not-requested`. The existing `opened` boolean is true only
+when the opener reports success.
+
 For preview validation, set `SILMARIL_DEMO_BASE_URL`:
 
 ```sh
@@ -245,7 +257,7 @@ verify that a consequence was prevented.
 
 ## Development
 
-Requires Node.js 22 or newer.
+Use the Node.js range documented under [Releases](#releases).
 
 ```sh
 npm ci
