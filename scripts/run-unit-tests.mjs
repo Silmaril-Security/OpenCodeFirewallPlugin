@@ -2704,6 +2704,41 @@ test("OpenCode 2 classifier failures fail open on every mutable boundary", async
   }
 });
 
+test("missing native opener returns false through the tool and standalone CLI without crashing", async () => {
+  // Windows can locate cmd through system paths independently of PATH.
+  // Its command and failure behavior are covered by the injected child tests.
+  if (process.platform === "win32") return;
+  const emptyPath = path.join(outDir, "no-browser-opener");
+  await mkdir(emptyPath);
+  const savedPath = process.env.PATH;
+  try {
+    process.env.PATH = emptyPath;
+    const hooks = await mod.SilmarilFirewallPlugin(mockInput(), pluginOptions());
+    const result = await hooks.tool.silmaril_demo.execute({ open: true }, {});
+    assert.equal(JSON.parse(result.output).opened, false);
+    assert.equal(result.metadata.opened, false);
+  } finally {
+    if (savedPath === undefined) delete process.env.PATH;
+    else process.env.PATH = savedPath;
+  }
+  const child = spawn(process.execPath, [
+    path.join(repoRoot, "scripts/open-playground.mjs"), "--open", "--json",
+  ], { env: { PATH: emptyPath }, timeout: 2000 });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (chunk) => { stdout += chunk; });
+  child.stderr.on("data", (chunk) => { stderr += chunk; });
+  const code = await new Promise((resolve, reject) => {
+    child.once("error", reject);
+    child.once("close", resolve);
+  });
+  assert.equal(code, 0, stderr);
+  assert.equal(stderr, "");
+  const payload = JSON.parse(stdout);
+  assert.equal(payload.opened, false);
+  assert.equal(payload.launchStatus, "failed");
+});
+
 test("demo launcher, tool, and OpenCode assets build public URLs without credentials", async () => {
   assert.equal(t.buildDemoUrl("https://preview.example/base"), "https://preview.example/demo/setup-complete");
   assert.equal(t.buildDemoUrl("preview.example", "playground"), "https://preview.example/demo/playground");
