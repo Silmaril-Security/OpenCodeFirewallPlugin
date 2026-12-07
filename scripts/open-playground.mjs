@@ -69,6 +69,7 @@ function printHelp(stdout) {
 export async function main(argv, {
   launch = launchBrowser,
   stdout = process.stdout,
+  stderr = process.stderr,
 } = {}) {
   const args = readArgs(argv);
   if (args.help) {
@@ -86,6 +87,10 @@ export async function main(argv, {
   }
 
   stdout.write(`${url}\n`);
+  if (args.open && launchStatus === "failed") {
+    stderr.write(`Failed to open the demo URL automatically. Open it manually: ${url}\n`);
+    return 1;
+  }
 }
 
 export function isDirectInvocation(moduleUrl, entryPath, options) {
@@ -93,8 +98,12 @@ export function isDirectInvocation(moduleUrl, entryPath, options) {
 }
 
 if (isDirectInvocation(import.meta.url, process.argv[1])) {
-  main(process.argv.slice(2)).catch((err) => {
-    process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
-    process.exit(1);
-  });
+  main(process.argv.slice(2))
+    .then((exitCode) => {
+      if (exitCode !== undefined) process.exitCode = exitCode;
+    })
+    .catch((err) => {
+      process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+      process.exit(1);
+    });
 }
