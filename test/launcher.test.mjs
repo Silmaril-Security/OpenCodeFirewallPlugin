@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { EventEmitter } from "node:events";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { launchBrowser, openBrowser } from "../scripts/open-browser.mjs";
@@ -175,6 +179,23 @@ test("plain --open reports a confirmed launch failure and returns a nonzero stat
     `Failed to open the demo URL automatically. Open it manually: ${launchedUrl}\n`,
   );
   assert.equal(exitCode, 1);
+});
+
+test("plain --open exits with status 1 when the system opener is unavailable", {
+  skip: process.platform === "win32",
+}, async (t) => {
+  const emptyPath = await mkdtemp(join(tmpdir(), "opencode-missing-opener-"));
+  t.after(() => rm(emptyPath, { recursive: true, force: true }));
+  const launcher = fileURLToPath(new URL("../scripts/open-playground.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [launcher, "--route", "playground", "--open"], {
+    env: { ...process.env, PATH: emptyPath, SILMARIL_DEMO_BASE_URL: "https://demo.example" },
+    encoding: "utf8",
+    timeout: 10000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, `${demoUrl}\n`);
+  assert.equal(result.stderr, `Failed to open the demo URL automatically. Open it manually: ${demoUrl}\n`);
 });
 
 test("the CLI does not launch without --open and preserves URL-only text", async () => {
