@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.5.4
+
+- Patch dependencies used by the OpenCode development and qualification toolchain.
+
 ## 0.5.3
 
 - Report confirmed browser launch failures in plain `--open` mode while printing the demo URL.
