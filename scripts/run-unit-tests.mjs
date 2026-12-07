@@ -2847,7 +2847,9 @@ test("release version is consistent across package metadata and V1/V2 runtime at
   const packageJson = JSON.parse(await readFile(path.join(repoRoot, "package.json"), "utf8"));
   const packageLock = JSON.parse(await readFile(path.join(repoRoot, "package-lock.json"), "utf8"));
   const versionSource = await readFile(path.join(repoRoot, "src", "version.ts"), "utf8");
-  assert.equal(packageJson.version, "0.5.3");
+  const changelog = await readFile(path.join(repoRoot, "CHANGELOG.md"), "utf8");
+  const latestRelease = changelog.match(/^## (\d+\.\d+\.\d+)$/m)?.[1];
+  assert.equal(packageJson.version, latestRelease);
   assert.equal(packageLock.version, packageJson.version);
   assert.equal(packageLock.packages[""].version, packageJson.version);
   assert.equal(
