@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.5.3
+
+- Report confirmed browser launch failures in plain `--open` mode while printing the demo URL.
+
 ## 0.5.2
 
 - Document and test the Node.js versions supported by the release archive.

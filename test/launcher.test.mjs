@@ -156,6 +156,27 @@ test("CLI JSON distinguishes a running Linux launch from a failed or successful 
   }
 });
 
+test("plain --open reports a confirmed launch failure and returns a nonzero status", async () => {
+  let output = "";
+  let errorOutput = "";
+  let launchedUrl;
+  const exitCode = await main(["--route", "playground", "--open"], {
+    launch: async (url) => {
+      launchedUrl = url;
+      return "failed";
+    },
+    stdout: { write: (text) => { output += text; } },
+    stderr: { write: (text) => { errorOutput += text; } },
+  });
+
+  assert.equal(output, `${launchedUrl}\n`);
+  assert.equal(
+    errorOutput,
+    `Failed to open the demo URL automatically. Open it manually: ${launchedUrl}\n`,
+  );
+  assert.equal(exitCode, 1);
+});
+
 test("the CLI does not launch without --open and preserves URL-only text", async () => {
   let output = "";
   const options = {
