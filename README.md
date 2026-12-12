@@ -49,7 +49,7 @@ published version you selected:
 git clone https://github.com/Silmaril-Security/OpenCodeFirewallPlugin.git
 cd OpenCodeFirewallPlugin
 git checkout --detach 'refs/tags/v<version>'
-npm ci --ignore-scripts
+npm ci --ignore-scripts --include=dev
 npm run build
 ```
 
