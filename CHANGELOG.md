@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.5.5
+
+- Document how to install the build dependencies before compiling a tagged source checkout.
+
 ## 0.5.4
 
 - Patch dependencies used by the OpenCode development and qualification toolchain.
