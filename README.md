@@ -58,7 +58,7 @@ npm run build
 For OpenCode 2.2.6 local development, build the complete package directory:
 
 ```sh
-npm ci
+npm ci --include=dev
 npm run build
 ```
 
@@ -260,7 +260,7 @@ verify that a consequence was prevented.
 Use the Node.js range documented under [Releases](#releases).
 
 ```sh
-npm ci
+npm ci --include=dev
 npm run typecheck
 npm test
 npm run build
