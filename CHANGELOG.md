@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.5.6
+
+- Install the TypeScript build tools for local builds even when npm omits development dependencies by default.
+
 ## 0.5.5
 
 - Document how to install the build dependencies before compiling a tagged source checkout.
