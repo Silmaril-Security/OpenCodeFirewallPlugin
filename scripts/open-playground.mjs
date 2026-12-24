@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { launchBrowser } from "./open-browser.mjs";
 export { openBrowser } from "./open-browser.mjs";
@@ -94,7 +95,13 @@ export async function main(argv, {
 }
 
 export function isDirectInvocation(moduleUrl, entryPath, options) {
-  return Boolean(entryPath) && pathToFileURL(entryPath, options).href === moduleUrl;
+  if (!entryPath) return false;
+  if (pathToFileURL(entryPath, options).href === moduleUrl) return true;
+  try {
+    return pathToFileURL(realpathSync(entryPath), options).href === moduleUrl;
+  } catch {
+    return false;
+  }
 }
 
 if (isDirectInvocation(import.meta.url, process.argv[1])) {
