@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.5.7
+
+- Run the playground launcher through symlinked checkouts.
+
 ## 0.5.6
 
 - Install the TypeScript build tools for local builds even when npm omits development dependencies by default.
