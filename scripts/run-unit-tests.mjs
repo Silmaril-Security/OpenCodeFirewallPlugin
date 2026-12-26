@@ -2669,17 +2669,23 @@ test("OpenCode 2 drops deleted child correlations and preserves active children"
     for (const sessionID of ["removed-child", "active-child"]) {
       host.stream.emit({ type: "session.created", data: { sessionID, parentID: "parent" } });
     }
+    const prompt = (sessionID, messageID) =>
+      host.hooks.session.prompt({
+        sessionID,
+        messageID,
+        delivery: "steer",
+        prompt: { text: "child prompt" },
+      });
+    await new Promise((resolve) => setImmediate(resolve));
+    await prompt("removed-child", "before-delete");
+
     host.stream.emit({ type: "session.deleted", data: { sessionID: "removed-child" } });
     await new Promise((resolve) => setImmediate(resolve));
-
-    for (const sessionID of ["removed-child", "active-child"]) {
-      await host.hooks.session.prompt({
-        sessionID, messageID: `message-${sessionID}`, delivery: "steer", prompt: { text: "child prompt" },
-      });
-    }
+    await prompt("removed-child", "after-delete");
+    await prompt("active-child", "still-active");
     assert.deepEqual(
       globalThis.__silmarilFirewallCalls.map(({ options }) => options.metadata.parentSessionId),
-      [undefined, "parent"],
+      ["parent", undefined, "parent"],
     );
   } finally {
     await cleanup();
