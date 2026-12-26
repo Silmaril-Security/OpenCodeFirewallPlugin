@@ -111,7 +111,7 @@ export async function setup(context: Context): Promise<Cleanup> {
   const registrations: Array<{ dispose(): Promise<void> }> = [];
   const eventController = new AbortController();
   const events = context.event.subscribe({
-    types: ["session.created"],
+    types: ["session.created", "session.deleted"],
     signal: eventController.signal,
   });
   const iterator = events[Symbol.asyncIterator]();
@@ -279,6 +279,10 @@ export async function setup(context: Context): Promise<Cleanup> {
         const next = await iterator.next();
         if (next.done) return;
         const event = next.value;
+        if (event.type === "session.deleted") {
+          childParents.delete(event.data.sessionID);
+          continue;
+        }
         if (event.type !== "session.created") continue;
         const { sessionID, parentID, title } = event.data;
         if (!parentID) continue;

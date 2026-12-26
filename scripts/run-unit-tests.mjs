@@ -353,7 +353,7 @@ function mockV2Context(options = pluginOptions(), toolList = []) {
       },
       event: {
         subscribe(subscription) {
-          assert.deepEqual(subscription.types, ["session.created"]);
+          assert.deepEqual(subscription.types, ["session.created", "session.deleted"]);
           return stream.iterable;
         },
       },
@@ -2655,6 +2655,31 @@ test("OpenCode 2 child events correlate parent metadata even when title is absen
     assert.equal(
       globalThis.__silmarilFirewallCalls[0].options.metadata.parentSessionId,
       "parent-v2",
+    );
+  } finally {
+    await cleanup();
+  }
+});
+
+test("OpenCode 2 drops deleted child correlations and preserves active children", async () => {
+  resetFirewallStub();
+  const host = mockV2Context(pluginOptions({ mode: "shadow" }));
+  const cleanup = await v2mod.setup(host.context);
+  try {
+    for (const sessionID of ["removed-child", "active-child"]) {
+      host.stream.emit({ type: "session.created", data: { sessionID, parentID: "parent" } });
+    }
+    host.stream.emit({ type: "session.deleted", data: { sessionID: "removed-child" } });
+    await new Promise((resolve) => setImmediate(resolve));
+
+    for (const sessionID of ["removed-child", "active-child"]) {
+      await host.hooks.session.prompt({
+        sessionID, messageID: `message-${sessionID}`, delivery: "steer", prompt: { text: "child prompt" },
+      });
+    }
+    assert.deepEqual(
+      globalThis.__silmarilFirewallCalls.map(({ options }) => options.metadata.parentSessionId),
+      [undefined, "parent"],
     );
   } finally {
     await cleanup();

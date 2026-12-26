@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.5.8
+
+- Release OpenCode 2 child session correlation entries when the host deletes a session.
+
 ## 0.5.7
 
 - Run the playground launcher through symlinked checkouts.
