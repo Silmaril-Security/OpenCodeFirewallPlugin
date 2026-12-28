@@ -1,5 +1,9 @@
 # Release notes
 
+## 0.5.9
+
+- Patch HTML and selector parsing dependencies in the development and qualification toolchain.
+
 ## 0.5.8
 
 - Release OpenCode 2 child session correlation entries when the host deletes a session.
