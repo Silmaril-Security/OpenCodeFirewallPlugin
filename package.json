@@ -1,6 +1,6 @@
 {
   "name": "@silmaril/opencode-firewall-plugin",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "description": "Classify opencode parent and child lifecycle events with Silmaril Firewall and render readable native block decisions.",
   "type": "module",
   "private": true,
@@ -87,6 +87,9 @@
     "minimatch": "11.0.8",
     "cross-spawn": "7.1.2",
     "glob": "14.0.6",
-    "tar": "8.0.2"
+    "tar": "8.0.2",
+    "htmlparser2@8.0.2": {
+      "domutils": "4.1.2"
+    }
   }
 }
